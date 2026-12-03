@@ -86,7 +86,7 @@ class TanqueController extends Controller
             ->with(['sensores', 'alimentacoes', 'mortalidades'])
             ->findOrFail($id);
         $sensor = $tanque->sensores->first();
-        $inicioDoDia = now()->startOfDay();
+        $inicioDoDia = now('America/Sao_Paulo')->startOfDay()->utc();
         $leiturasHoje = $sensor
             ? DB::table('leituras_temperatura')
                 ->where('id_sensores', $sensor->id_sensores)
@@ -111,7 +111,7 @@ class TanqueController extends Controller
         $eventos = $tanque->alimentacoes
             ->map(fn ($item) => [
                 'descricao' => 'Arraçoamento registrado — '.number_format($item->quantidade_kg, 1, ',', '.').' kg',
-                'data' => $item->registrado_em,
+                'data' => $item->registrado_em->copy()->setTimezone('America/Sao_Paulo'),
             ])
             ->concat($tanque->mortalidades->map(fn ($item) => [
                 'descricao' => 'Mortalidade registrada — '.$item->quantidade.' peixes',

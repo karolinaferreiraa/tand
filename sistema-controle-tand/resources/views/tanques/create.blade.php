@@ -46,7 +46,7 @@
                 </label>
                 <label class="viveiro-form-field">
                     <span>Data de povoamento</span>
-                    <input type="date" name="data_povoamento" value="{{ old('data_povoamento', now()->toDateString()) }}" required>
+                    <input type="date" name="data_povoamento" value="{{ old('data_povoamento', now('America/Sao_Paulo')->toDateString()) }}" required>
                     @error('data_povoamento')<small>{{ $message }}</small>@enderror
                 </label>
             </div>

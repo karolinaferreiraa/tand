@@ -7,6 +7,7 @@ use App\Models\Tanque;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class AlimentacaoController extends Controller
 {
@@ -30,6 +31,11 @@ class AlimentacaoController extends Controller
             'tipo_racao' => ['required', 'string', 'max:80'],
             'registrado_em' => ['required', 'date'],
         ]);
+
+        $dados['registrado_em'] = Carbon::parse(
+            $dados['registrado_em'],
+            'America/Sao_Paulo'
+        )->utc();
 
         $tanque = Tanque::where('id_usuario', auth()->id())->findOrFail($dados['id_tanque']);
         $tanque->alimentacoes()->create($dados);

@@ -8,7 +8,7 @@
             <div class="viveiro-section-heading"><div><h2>Temperatura</h2><p>Últimas leituras registradas nos últimos 7 dias.</p></div></div>
             <div class="viveiro-table-wrap"><table class="viveiro-table"><thead><tr><th>Tanque</th><th>Temperatura</th><th>Data e horário</th></tr></thead><tbody>
                 @forelse ($leituras as $leitura)
-                    <tr><td>{{ $leitura->tanque ?: 'Tanque' }}</td><td>{{ number_format($leitura->temperatura, 1, ',', '.') }}°C</td><td>{{ \Carbon\Carbon::parse($leitura->created_at)->format('d/m/Y H:i') }}</td></tr>
+                    <tr><td>{{ $leitura->tanque ?: 'Tanque' }}</td><td>{{ number_format($leitura->temperatura, 1, ',', '.') }}°C</td><td>{{ \Carbon\Carbon::parse($leitura->created_at, 'UTC')->setTimezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</td></tr>
                 @empty
                     <tr><td colspan="3" class="viveiro-table-empty">Ainda não há leituras de temperatura nesse período.</td></tr>
                 @endforelse
@@ -18,7 +18,7 @@
         <section class="viveiro-list-card">
             <div class="viveiro-section-heading"><div><h2>Arraçoamento</h2><p>Alimentações mais recentes.</p></div></div>
             @forelse ($alimentacoes as $alimentacao)
-                <article class="viveiro-event"><span class="viveiro-event-mark">⌁</span><div><strong>{{ $alimentacao->quantidade_kg }} kg · {{ $alimentacao->tipo_racao }}</strong><p>{{ $alimentacao->tanque->nome ?: 'Tanque '.$alimentacao->id_tanque }} · {{ $alimentacao->registrado_em->format('d/m/Y H:i') }}</p></div></article>
+                <article class="viveiro-event"><span class="viveiro-event-mark">⌁</span><div><strong>{{ $alimentacao->quantidade_kg }} kg · {{ $alimentacao->tipo_racao }}</strong><p>{{ $alimentacao->tanque->nome ?: 'Tanque '.$alimentacao->id_tanque }} · {{ $alimentacao->registrado_em->copy()->setTimezone('America/Sao_Paulo')->format('d/m/Y H:i') }}</p></div></article>
             @empty
                 <p class="viveiro-table-empty">Nenhum arraçoamento registrado.</p>
             @endforelse
