@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
 
 class TanqueController extends Controller
 {
@@ -79,7 +80,7 @@ class TanqueController extends Controller
         return redirect()->route('tanques.index')->with('status', 'Tanque cadastrado com sucesso.');
     }
 
-    public function show(int $id): View
+    public function show(Request $request, int $id): View|JsonResponse
     {
         $tanque = $this->tanquesDoUsuario()
             ->with(['sensores', 'alimentacoes', 'mortalidades'])
@@ -98,6 +99,14 @@ class TanqueController extends Controller
             'media' => $leiturasHoje->avg(),
             'max' => $leiturasHoje->max(),
         ];
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'temperatura' => $sensor?->temperatura_real,
+                'status' => $sensor?->statusTemperatura() ?? 'sem-leitura',
+                'estatisticas' => $estatisticas,
+            ]);
+        }
 
         $eventos = $tanque->alimentacoes
             ->map(fn ($item) => [

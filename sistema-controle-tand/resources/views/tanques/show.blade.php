@@ -5,23 +5,35 @@
             <h1 class="viveiro-heading">{{ $tanque->nome ?: 'Tanque '.$tanque->id_tanque }}</h1>
             <p class="viveiro-subheading">Acompanhe a temperatura e os registros deste tanque.</p>
         </div>
-        <span class="viveiro-status status-{{ $sensor?->statusTemperatura() ?? 'sem-leitura' }}">
+        <span id="tanque-status" class="viveiro-status status-{{ $sensor?->statusTemperatura() ?? 'sem-leitura' }}">
             {{ ['normal' => 'Normal', 'atencao' => 'Abaixo/acima do ideal', 'critico' => 'Crítico', 'sem-leitura' => 'Sem leitura'][$sensor?->statusTemperatura() ?? 'sem-leitura'] }}
         </span>
     </x-slot>
 
-    <section class="viveiro-detail-grid">
+        <section class="viveiro-detail-grid">
         <article class="viveiro-temperature-panel">
             <p>Temperatura atual</p>
-            <strong>{{ $sensor?->temperatura_real !== null ? number_format($sensor->temperatura_real, 1, ',', '.') : '—' }}<span>°C</span></strong>
+            <strong id="temperatura-atual">{{ $sensor?->temperatura_real !== null ? number_format($sensor->temperatura_real, 1, ',', '.') : '—' }}<span>°C</span></strong>
             <p>Faixa ideal configurada:
                 {{ $sensor ? number_format($sensor->temperatura_min_tanque, 0, ',', '.') : '—' }}°C –
                 {{ $sensor ? number_format($sensor->temperatura_max_tanque, 0, ',', '.') : '—' }}°C
             </p>
         </article>
-        <article class="viveiro-detail-card"><span>Mínima hoje</span><strong>{{ $estatisticas['min'] !== null ? number_format($estatisticas['min'], 1, ',', '.') : '—' }}<small>°C</small></strong></article>
-        <article class="viveiro-detail-card"><span>Média hoje</span><strong>{{ $estatisticas['media'] !== null ? number_format($estatisticas['media'], 1, ',', '.') : '—' }}<small>°C</small></strong></article>
-        <article class="viveiro-detail-card"><span>Máxima hoje</span><strong>{{ $estatisticas['max'] !== null ? number_format($estatisticas['max'], 1, ',', '.') : '—' }}<small>°C</small></strong></article>
+
+        <article class="viveiro-detail-card">
+            <span>Mínima hoje</span>
+            <strong id="temperatura-minima">{{ $estatisticas['min'] !== null ? number_format($estatisticas['min'], 1, ',', '.') : '—' }}<small>°C</small></strong>
+        </article>
+
+        <article class="viveiro-detail-card">
+            <span>Média hoje</span>
+            <strong id="temperatura-media">{{ $estatisticas['media'] !== null ? number_format($estatisticas['media'], 1, ',', '.') : '—' }}<small>°C</small></strong>
+        </article>
+
+        <article class="viveiro-detail-card">
+            <span>Máxima hoje</span>
+            <strong id="temperatura-maxima">{{ $estatisticas['max'] !== null ? number_format($estatisticas['max'], 1, ',', '.') : '—' }}<small>°C</small></strong>
+        </article>
     </section>
 
     <section class="viveiro-detail-facts">
@@ -49,6 +61,67 @@
                     <tr><td colspan="2" class="viveiro-table-empty">Ainda não há eventos registrados para este tanque.</td></tr>
                 @endforelse
             </tbody>
-        </table>
+        </table>    <script>
+        function atualizarValor(id, valor) {
+            const elemento = document.getElementById(id);
+
+            if (!elemento) return;
+
+            const unidade = elemento.querySelector('span, small');
+
+            const texto = valor === null
+                ? '—'
+                : Number(valor).toLocaleString('pt-BR', {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1
+                });
+
+            elemento.replaceChildren(document.createTextNode(texto));
+
+            if (unidade) {
+                elemento.appendChild(unidade);
+            }
+        }
+
+        async function atualizarTanque() {
+            try {
+                const resposta = await fetch(window.location.href, {
+                    headers: {
+                        Accept: 'application/json'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (!resposta.ok) {
+                    throw new Error('Erro ao consultar o tanque.');
+                }
+
+                const dados = await resposta.json();
+
+                atualizarValor('temperatura-atual', dados.temperatura);
+                atualizarValor('temperatura-minima', dados.estatisticas.min);
+                atualizarValor('temperatura-media', dados.estatisticas.media);
+                atualizarValor('temperatura-maxima', dados.estatisticas.max);
+
+                const status = document.getElementById('tanque-status');
+
+                const statusLabels = {
+                    normal: 'Normal',
+                    atencao: 'Abaixo/acima do ideal',
+                    critico: 'Crítico',
+                    'sem-leitura': 'Sem leitura'
+                };
+
+                status.className = `viveiro-status status-${dados.status}`;
+                status.textContent = statusLabels[dados.status];
+
+            } catch (erro) {
+                console.error('Erro ao atualizar o tanque:', erro);
+            }
+        }
+
+        setInterval(atualizarTanque, 5000);
+    </script>
     </div>
+
 </x-app-layout>
