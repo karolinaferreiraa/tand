@@ -34,7 +34,13 @@
                     <p class="viveiro-temperature">
                         {{ $sensor?->temperatura_real !== null ? number_format($sensor->temperatura_real, 1, ',', '.') : '—' }}<span>°C</span>
                     </p>
-                    <p class="viveiro-tank-meta">Atualizado {{ $sensor?->updated_at?->diffForHumans() ?? 'sem leitura' }}</p>
+                    <p class="viveiro-tank-meta">
+                        @if ($sensor?->temperatura_real !== null)
+                            Atualizado {{ $sensor->updated_at?->diffForHumans() ?? 'agora' }}
+                        @else
+                            Aguardando primeira leitura
+                        @endif
+                    </p>
                     <span class="viveiro-card-link">Ver detalhes <span aria-hidden="true">→</span></span>
                 </a>
             @endforeach
