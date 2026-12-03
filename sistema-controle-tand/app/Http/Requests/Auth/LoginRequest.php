@@ -29,7 +29,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email'],
-            'senha' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ];
     }
 
@@ -44,7 +44,7 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt([
             'email' => $this->input('email'),
-            'password' => $this->input('senha'),
+            'password' => $this->input('password'),
         ], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 

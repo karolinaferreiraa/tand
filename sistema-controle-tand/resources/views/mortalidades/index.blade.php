@@ -17,7 +17,7 @@
                 @else
                     <label class="viveiro-form-field"><span>Tanque</span><select name="id_tanque" required>@foreach ($tanques as $tanque)<option value="{{ $tanque->id_tanque }}" @selected(old('id_tanque', request('tanque')) == $tanque->id_tanque)>{{ $tanque->nome ?: 'Tanque '.$tanque->id_tanque }}</option>@endforeach</select></label>
                     <label class="viveiro-form-field"><span>Quantidade de peixes perdidos</span><input type="number" name="quantidade" value="{{ old('quantidade') }}" min="1" max="1000000" step="1" required></label>
-                    <label class="viveiro-form-field"><span>Data da ocorrência</span><input type="date" name="ocorrido_em" value="{{ old('ocorrido_em', now()->toDateString()) }}" required></label>
+                    <label class="viveiro-form-field"><span>Data da ocorrência</span><input type="date" name="ocorrido_em" value="{{ old('ocorrido_em', now('America/Sao_Paulo')->toDateString()) }}" required></label>
                     <label class="viveiro-form-field"><span>Observação</span><textarea name="observacao" rows="4" maxlength="2000" placeholder="Descreva o que observou...">{{ old('observacao') }}</textarea></label>
                     <div class="viveiro-form-actions"><button class="viveiro-button viveiro-button-primary" type="submit">Salvar registro</button></div>
                 @endif
