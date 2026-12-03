@@ -29,7 +29,7 @@ test('registration saves the custom user columns and default permission', functi
         'email' => 'produtor@example.com',
         'permissao' => 'usuario',
     ]);
-}
+});
 
 test('users can create and view their own tanks', function () {
     $this->actingAs(User::factory()->create());
