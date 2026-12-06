@@ -12,6 +12,8 @@ Route::get('/teste', function () {
 });
 
 Route::post('/leituras', function (Request $request) {
+    abort_if(app()->environment('production'), 403);
+    
     $dados = $request->validate([
         'id_sensores' => 'required|integer|exists:sensores,id_sensores',
         'temperatura' => 'required|numeric|between:-55,125',
